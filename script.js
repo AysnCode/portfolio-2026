@@ -789,3 +789,122 @@ window.visualViewport?.addEventListener("resize", constrainOpenWindows);
 window.visualViewport?.addEventListener("scroll", constrainOpenWindows);
 
 if (window.location.hash === "#work") openWindow("workWindow");
+
+const photoEssay = document.querySelector("#f1QatarCase");
+const photoViewer = document.querySelector(".photo-viewer");
+
+if (photoEssay && photoViewer) {
+  const panel = photoEssay.closest(".window-content");
+  const viewerImage = photoViewer.querySelector(".photo-viewer-image");
+  const viewerCaption = photoViewer.querySelector(".photo-viewer-caption");
+  const closeViewerButton = photoViewer.querySelector(".photo-viewer-close");
+  const photos = new Map();
+  photoEssay.querySelectorAll(".photo-essay-photo").forEach((button) => {
+    const image = button.querySelector("img");
+    const source = image.getAttribute("src");
+    const figure = button.closest("figure");
+    const team = button.closest(".photo-essay-team");
+    photos.set(source, {
+      source: source.replace(/[^/]+$/, (filename) => `viewer/${filename}`),
+      alt: image.alt,
+      caption: figure.querySelector("figcaption")?.textContent.trim() || "Lusail International Circuit",
+      team: team?.querySelector("h5").textContent.trim(),
+    });
+  });
+
+  const photoSources = [...photos.keys()];
+  let currentPhoto = 0;
+  let opener;
+  let previousScroll;
+  let swipeStart;
+  let swiped = false;
+  let closing = false;
+
+  function showPhoto(index) {
+    currentPhoto = (index + photoSources.length) % photoSources.length;
+    const photo = photos.get(photoSources[currentPhoto]);
+    viewerImage.alt = photo.alt;
+    viewerImage.src = photo.source;
+    viewerCaption.textContent = [photo.caption, photo.team].filter(Boolean).join(" · ");
+  }
+
+  function dismissViewer() {
+    if (closing) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      photoViewer.close();
+      return;
+    }
+    closing = true;
+    photoViewer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-in" })
+      .finished.then(() => photoViewer.close());
+  }
+
+  photoEssay.addEventListener("click", (event) => {
+    const button = event.target.closest(".photo-essay-photo");
+    if (!button) return;
+    opener = button;
+    previousScroll = panel.scrollTop;
+    panel.classList.add("photo-essay-scroll-locked");
+    showPhoto(photoSources.indexOf(button.querySelector("img").getAttribute("src")));
+    photoViewer.showModal();
+  });
+
+  closeViewerButton.addEventListener("click", dismissViewer);
+  photoViewer.querySelector(".photo-viewer-previous").addEventListener("click", () => showPhoto(currentPhoto - 1));
+  photoViewer.querySelector(".photo-viewer-next").addEventListener("click", () => showPhoto(currentPhoto + 1));
+
+  photoViewer.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dismissViewer();
+  });
+
+  photoViewer.addEventListener("close", () => {
+    closing = false;
+    swipeStart = undefined;
+    swiped = false;
+    panel.classList.remove("photo-essay-scroll-locked");
+    opener?.focus({ preventScroll: true });
+    panel.scrollTop = previousScroll;
+    viewerImage.removeAttribute("src");
+  });
+
+  photoViewer.addEventListener("click", (event) => {
+    if (swiped) return;
+    if (event.target === photoViewer || event.target.classList.contains("photo-viewer-figure")) dismissViewer();
+  });
+
+  photoViewer.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showPhoto(currentPhoto + (event.key === "ArrowLeft" ? -1 : 1));
+  });
+
+  photoViewer.addEventListener("pointerdown", () => { swiped = false; });
+  const viewerFigure = photoViewer.querySelector(".photo-viewer-figure");
+  viewerFigure.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    swipeStart = { x: event.clientX, y: event.clientY };
+  });
+
+  viewerFigure.addEventListener("pointerup", (event) => {
+    if (!swipeStart || !event.isPrimary) return;
+    const x = event.clientX - swipeStart.x;
+    const y = event.clientY - swipeStart.y;
+    swipeStart = undefined;
+    if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) {
+      swiped = true;
+      showPhoto(currentPhoto + (x < 0 ? 1 : -1));
+    }
+  });
+
+  viewerFigure.addEventListener("pointercancel", () => { swipeStart = undefined; });
+
+  [photoEssay, photoViewer].forEach((root) => {
+    for (const type of ["contextmenu", "dragstart"]) {
+      root.addEventListener(type, (event) => {
+        if (event.target.closest("img")) event.preventDefault();
+      });
+    }
+  });
+}
