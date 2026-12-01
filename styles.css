@@ -3068,6 +3068,27 @@ button.widget:active,
   margin-top: clamp(12px, 4cqw, 48px);
 }
 
+.photo-essay-intro-copy h4 {
+  line-height: 1.12;
+  margin-bottom: clamp(24px, 2.5cqw, 32px);
+}
+
+.photo-essay-intro-copy p {
+  max-width: 65ch;
+  margin: 0;
+  font-size: clamp(1rem, 1.4cqw, 1.125rem);
+  line-height: 1.65;
+}
+
+.photo-essay-intro-copy p + p {
+  margin-top: clamp(16px, 1.5cqw, 20px);
+}
+
+.photo-essay-intro-copy .photo-essay-disclaimer {
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
+
 .photo-essay-meta {
   border-top: 1px solid var(--work-line);
   margin: 0;
@@ -3210,7 +3231,37 @@ button.widget:active,
   font-size: 0.75rem;
 }
 
+.photo-essay-alpine-row img,
+.photo-essay img[src$="/DSCF0634.webp"] {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.photo-essay-alpine-row img[src$="/DSCF0657.webp"] { object-position: 82% 50%; }
+.photo-essay-alpine-row img[src$="/DSCF0637.webp"] { object-position: 50% 33%; }
+.photo-essay img[src$="/DSCF0634.webp"] { object-position: 50% 58%; }
+
+.photo-essay-alpine-row img[src$="/DSCF9553.webp"] {
+  aspect-ratio: 1.65;
+}
+
+.photo-essay img[src$="/DSCF1197.webp"] {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 50% 85%;
+}
+
+@media (width < 640px) {
+  [aria-labelledby="f1-team-haas"] .photo-essay-row figure {
+    width: min(86%, 280px);
+  }
+}
+
 @media (width >= 640px) {
+  .photo-essay-alpine-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+
   .photo-essay-pair img,
   .photo-essay-triptych img {
     height: clamp(150px, 26cqw, 350px);
