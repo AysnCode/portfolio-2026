@@ -643,7 +643,7 @@ document.querySelectorAll(".model-thumb").forEach((thumb) => {
   });
 });
 
-document.querySelectorAll(".work-project-card").forEach((card) => {
+document.querySelectorAll("[data-project-card]").forEach((card) => {
   card.addEventListener("click", (event) => {
     const target = document.querySelector(card.getAttribute("href"));
     const content = card.closest(".window-content");
@@ -787,3 +787,5 @@ syncViewportCssVars();
 window.addEventListener("resize", constrainOpenWindows);
 window.visualViewport?.addEventListener("resize", constrainOpenWindows);
 window.visualViewport?.addEventListener("scroll", constrainOpenWindows);
+
+if (window.location.hash === "#work") openWindow("workWindow");
